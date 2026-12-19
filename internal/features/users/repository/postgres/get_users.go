@@ -7,7 +7,7 @@ import (
 	"github.com/elmir-52/golang-todoapp/internal/core/domain"
 )
 
-func (r *UsersRepository) GetUser(
+func (r *UsersRepository) GetUsers(
 	ctx context.Context,
 	limit *int,
 	offset *int,

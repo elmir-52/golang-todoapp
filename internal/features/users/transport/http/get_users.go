@@ -22,7 +22,7 @@ func (h *UsersHTTPHandler) GetUsers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	usersDomains, err := h.usersService.GetUser(ctx, limit, offset)
+	usersDomains, err := h.usersService.GetUsers(ctx, limit, offset)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to get users")
 		return

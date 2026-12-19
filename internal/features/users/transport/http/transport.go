@@ -18,11 +18,16 @@ type UsersService interface {
 		user domain.User,
 	) (domain.User, error)
 
-	GetUser(
+	GetUsers(
 		ctx context.Context,
 		limit *int,
 		offset *int,
 	) ([]domain.User, error)
+
+	GetUser(
+		ctx context.Context,
+		id int,
+	) (domain.User, error)
 }
 
 func NewUsersHTTPHandler(usersService UsersService) *UsersHTTPHandler {
@@ -42,6 +47,11 @@ func (h *UsersHTTPHandler) Routes() []httpserver.Route {
 			Method:  http.MethodGet,
 			Path:    "/users",
 			Handler: h.GetUsers,
+		},
+		{
+			Method:  http.MethodGet,
+			Path:    "/users/{id}",
+			Handler: h.GetUser,
 		},
 	}
 }

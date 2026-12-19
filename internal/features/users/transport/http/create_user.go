@@ -27,7 +27,7 @@ func (h *UsersHTTPHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userDomain := domainFromDTO(request)
+	userDomain := userDomainFromDTO(request)
 	userDomain, err := h.usersService.CreateUser(ctx, userDomain)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to create user")
@@ -38,7 +38,7 @@ func (h *UsersHTTPHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 	responseHandler.JSONResponse(http.StatusCreated, response)
 }
 
-func domainFromDTO(dto CreateUserRequest) domain.User {
+func userDomainFromDTO(dto CreateUserRequest) domain.User {
 	return domain.NewUserUninitialized(
 		dto.FullName,
 		dto.PhoneNumber,

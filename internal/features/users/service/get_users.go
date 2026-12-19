@@ -8,7 +8,7 @@ import (
 	coreerros "github.com/elmir-52/golang-todoapp/internal/core/errors"
 )
 
-func (s *UsersService) GetUser(
+func (s *UsersService) GetUsers(
 	ctx context.Context,
 	limit *int,
 	offset *int,
@@ -17,7 +17,7 @@ func (s *UsersService) GetUser(
 		return nil, err
 	}
 
-	users, err := s.usersRepository.GetUser(ctx, limit, offset)
+	users, err := s.usersRepository.GetUsers(ctx, limit, offset)
 	if err != nil {
 		return nil, err
 	}
