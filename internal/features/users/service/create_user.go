@@ -2,7 +2,6 @@ package users
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/elmir-52/golang-todoapp/internal/core/domain"
 )
@@ -12,15 +11,12 @@ func (s *UsersService) CreateUser(
 	user domain.User,
 ) (domain.User, error) {
 	if err := user.Validate(); err != nil {
-		return domain.User{}, fmt.Errorf(
-			"validate user error: %w",
-			err,
-		)
+		return domain.User{}, err
 	}
 
 	user, err := s.usersRepository.CreateUser(ctx, user)
 	if err != nil {
-		return domain.User{}, fmt.Errorf("create user: %w", err)
+		return domain.User{}, err
 	}
 
 	return user, nil

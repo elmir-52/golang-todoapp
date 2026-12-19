@@ -41,6 +41,6 @@ func (r *UsersRepository) CreateUser(
 		return domain.User{}, fmt.Errorf("scan error: %w", err)
 	}
 
-	userDomain := domainFromModel(userModel)
+	userDomain := userDomainFromModel(userModel)
 	return userDomain, nil
 }
