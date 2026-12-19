@@ -28,9 +28,8 @@ func (h *UsersHTTPHandler) GetUsers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response := usersDTOFromDomains(usersDomains)
-
-	responseHandler.JSONResponse(http.StatusOK, response)
+	usersResponse := GetUsersResponse(usersDTOFromDomains(usersDomains))
+	responseHandler.JSONResponse(http.StatusOK, usersResponse)
 }
 
 func getLimitOffset(r *http.Request) (*int, *int, error) {

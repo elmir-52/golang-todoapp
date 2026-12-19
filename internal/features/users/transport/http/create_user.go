@@ -5,7 +5,7 @@ import (
 
 	"github.com/elmir-52/golang-todoapp/internal/core/domain"
 	"github.com/elmir-52/golang-todoapp/internal/core/logger"
-	httprequest "github.com/elmir-52/golang-todoapp/internal/core/transport/http/request"
+	"github.com/elmir-52/golang-todoapp/internal/core/transport/http/request"
 	httpresponse "github.com/elmir-52/golang-todoapp/internal/core/transport/http/response"
 )
 
@@ -21,21 +21,21 @@ func (h *UsersHTTPHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 	log := logger.FromContext(ctx)
 	responseHandler := httpresponse.NewHTTPResponseHandler(w, log)
 
-	var request CreateUserRequest
-	if err := httprequest.DecodeAndValidateRequest(r, &request); err != nil {
+	var userRequest CreateUserRequest
+	if err := request.DecodeAndValidateRequest(r, &userRequest); err != nil {
 		responseHandler.ErrorResponse(err, "failed to decode and validate HTTP request")
 		return
 	}
 
-	userDomain := userDomainFromDTO(request)
+	userDomain := userDomainFromDTO(userRequest)
 	userDomain, err := h.usersService.CreateUser(ctx, userDomain)
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to create user")
 		return
 	}
 
-	response := CreateUserResponse(userDTOFromDomain(userDomain))
-	responseHandler.JSONResponse(http.StatusCreated, response)
+	userResponse := CreateUserResponse(userDTOFromDomain(userDomain))
+	responseHandler.JSONResponse(http.StatusCreated, userResponse)
 }
 
 func userDomainFromDTO(dto CreateUserRequest) domain.User {

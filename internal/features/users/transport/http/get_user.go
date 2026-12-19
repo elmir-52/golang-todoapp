@@ -27,6 +27,6 @@ func (h *UsersHTTPHandler) GetUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response := GetUserResponse(userDTOFromDomain(userDomain))
-	responseHandler.JSONResponse(http.StatusOK, response)
+	userResponse := GetUserResponse(userDTOFromDomain(userDomain))
+	responseHandler.JSONResponse(http.StatusOK, userResponse)
 }

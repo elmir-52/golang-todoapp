@@ -71,3 +71,39 @@ func (u User) Validate() error {
 
 	return nil
 }
+
+type UserPatch struct {
+	FullName    Nullable[string]
+	PhoneNumber Nullable[string]
+}
+
+func (p *UserPatch) Validate() error {
+	if p.FullName.Set && p.FullName.Value == nil {
+		return fmt.Errorf("FullName can't be patched to NULL: %w", coreerrors.ErrInvalidArgument)
+	}
+
+	return nil
+}
+
+func (u *User) ApplyPatch(userPatch UserPatch) error {
+	if err := userPatch.Validate(); err != nil {
+		return fmt.Errorf("validate user patch: %w", err)
+	}
+
+	tmp := *u
+
+	if userPatch.FullName.Set {
+		tmp.FullName = *userPatch.FullName.Value
+	}
+
+	if userPatch.PhoneNumber.Set {
+		tmp.PhoneNumber = userPatch.PhoneNumber.Value
+	}
+
+	if err := tmp.Validate(); err != nil {
+		return fmt.Errorf("validate patched user: %w", err)
+	}
+
+	*u = tmp
+	return nil
+}
