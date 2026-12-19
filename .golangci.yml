@@ -1,0 +1,12 @@
+version: "2"
+
+formatters:
+  enable:
+    - golines
+  settings:
+    golines:
+      max-len: 100           # Максимальная длина строки
+      tab-len: 4             # Ширина табуляции в пробелах
+      shorten-comments: true # Переносить ли длинные комментарии
+      reformat-tags: true    # Выравнивать ли теги структур
+      chain-split-dots: true # Разбивать ли цепочки вызовов по точкам
