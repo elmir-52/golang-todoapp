@@ -8,9 +8,12 @@ import (
 	"syscall"
 
 	"github.com/elmir-52/golang-todoapp/internal/core/logger"
+	pgpool "github.com/elmir-52/golang-todoapp/internal/core/repository/postgres/pool"
 	httpmiddleware "github.com/elmir-52/golang-todoapp/internal/core/transport/http/middleware"
 	httpserver "github.com/elmir-52/golang-todoapp/internal/core/transport/http/server"
-	usershttp "github.com/elmir-52/golang-todoapp/internal/features/users/transport/http"
+	usersrepo "github.com/elmir-52/golang-todoapp/internal/features/users/repository/postgres"
+	userssvc "github.com/elmir-52/golang-todoapp/internal/features/users/service"
+	httpusers "github.com/elmir-52/golang-todoapp/internal/features/users/transport/http"
 	"go.uber.org/zap"
 )
 
@@ -29,14 +32,19 @@ func main() {
 	}
 	defer log.Close()
 
-	log.Debug("starting TODO application...")
+	log.Debug("initialization postgres connection pool")
+	pool, err := pgpool.NewConnectionPool(ctx, pgpool.NewConfigMust())
+	if err != nil {
+		log.Fatal("failed to init postgres connection pool", zap.Error(err))
+	}
+	defer pool.Close()
 
-	usersHTTPHandler := usershttp.NewUsersHTTPHandler(nil)
-	routes := usersHTTPHandler.Routes()
+	log.Debug("initialization feature", zap.String("feature", "users"))
+	usersRepository := usersrepo.NewUsersRepository(pool)
+	usersService := userssvc.NewUsersService(usersRepository)
+	usersHTTPHandler := httpusers.NewUsersHTTPHandler(usersService)
 
-	apiVersionRouter := httpserver.NewApiVersionRouter(httpserver.ApiVersion1)
-	apiVersionRouter.RegisterRoutes(routes...)
-
+	log.Debug("initialization HTTP server")
 	httpServer := httpserver.NewHTTPServer(
 		httpserver.NewConfigMust(),
 		log,
@@ -45,7 +53,11 @@ func main() {
 		httpmiddleware.Panic(),
 		httpmiddleware.Trace(),
 	)
+
+	apiVersionRouter := httpserver.NewApiVersionRouter(httpserver.ApiVersion1)
+	apiVersionRouter.RegisterRoutes(usersHTTPHandler.Routes()...)
 	httpServer.RegisterApiRouters(apiVersionRouter)
+
 	if err := httpServer.Run(ctx); err != nil {
 		log.Error("HTTP server run error:", zap.Error(err))
 	}

@@ -1,4 +1,4 @@
-package httpserver
+package server
 
 import (
 	"fmt"
@@ -8,7 +8,7 @@ import (
 )
 
 type Config struct {
-	Addr            string        `envconfig:"ADDR" required:"true"`
+	Addr            string        `envconfig:"ADDR"             required:"true"`
 	ShutdownTimeout time.Duration `envconfig:"SHUTDOWN_TIMEOUT" required:"true"`
 }
 

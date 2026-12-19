@@ -1,4 +1,4 @@
-package httpmiddleware
+package middleware
 
 import "net/http"
 

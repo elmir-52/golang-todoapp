@@ -1,8 +1,73 @@
 package domain
 
+import (
+	"fmt"
+	"regexp"
+
+	coreerrors "github.com/elmir-52/golang-todoapp/internal/core/errors"
+)
+
 type User struct {
 	ID          int
 	Version     int
 	FullName    string
 	PhoneNumber *string
+}
+
+func NewUser(
+	id int,
+	version int,
+	fullName string,
+	phonenUmber *string,
+) User {
+	return User{
+		ID:          id,
+		Version:     version,
+		FullName:    fullName,
+		PhoneNumber: phonenUmber,
+	}
+}
+
+func NewUserUninitialized(
+	fullName string,
+	phonenUmber *string,
+) User {
+	return NewUser(
+		UninitializedVersion,
+		UninitializedVersion,
+		fullName,
+		phonenUmber,
+	)
+}
+
+func (u User) Validate() error {
+	fullNameLength := len([]rune(u.FullName))
+
+	if fullNameLength < 3 || fullNameLength > 100 {
+		return fmt.Errorf(
+			"FullName length must be between 3 and 100: %w",
+			coreerrors.ErrInvalidArgument,
+		)
+	}
+
+	if u.PhoneNumber != nil {
+		phoneNumberLength := len([]rune(*u.PhoneNumber))
+
+		if phoneNumberLength < 10 || phoneNumberLength > 15 {
+			return fmt.Errorf(
+				"PhoneNumber length must be between 10 and 15: %w",
+				coreerrors.ErrInvalidArgument,
+			)
+		}
+
+		re := regexp.MustCompile(`^\+[0-9]+$`)
+		if !re.MatchString(*u.PhoneNumber) {
+			return fmt.Errorf(
+				"invalid PhoneNumber format: %w",
+				coreerrors.ErrInvalidArgument,
+			)
+		}
+	}
+
+	return nil
 }
