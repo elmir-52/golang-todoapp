@@ -9,7 +9,7 @@ import (
 
 	"github.com/elmir-52/golang-todoapp/internal/core/logger"
 	pgpool "github.com/elmir-52/golang-todoapp/internal/core/repository/postgres/pool"
-	httpmiddleware "github.com/elmir-52/golang-todoapp/internal/core/transport/http/middleware"
+	"github.com/elmir-52/golang-todoapp/internal/core/transport/http/middleware"
 	httpserver "github.com/elmir-52/golang-todoapp/internal/core/transport/http/server"
 	usersrepo "github.com/elmir-52/golang-todoapp/internal/features/users/repository/postgres"
 	userssvc "github.com/elmir-52/golang-todoapp/internal/features/users/service"
@@ -48,10 +48,10 @@ func main() {
 	httpServer := httpserver.NewHTTPServer(
 		httpserver.NewConfigMust(),
 		log,
-		httpmiddleware.RequestID(),
-		httpmiddleware.Looger(log),
-		httpmiddleware.Panic(),
-		httpmiddleware.Trace(),
+		middleware.RequestID(),
+		middleware.Looger(log),
+		middleware.Panic(),
+		middleware.Trace(),
 	)
 
 	apiVersionRouter := httpserver.NewApiVersionRouter(httpserver.ApiVersion1)

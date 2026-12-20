@@ -7,7 +7,7 @@ import (
 	"net/http"
 
 	"github.com/elmir-52/golang-todoapp/internal/core/logger"
-	httpmiddleware "github.com/elmir-52/golang-todoapp/internal/core/transport/http/middleware"
+	"github.com/elmir-52/golang-todoapp/internal/core/transport/http/middleware"
 	"go.uber.org/zap"
 )
 
@@ -16,14 +16,14 @@ type HTTPServer struct {
 	config Config
 	log    *logger.Logger
 
-	middleware []httpmiddleware.Middleware
+	middleware []middleware.Middleware
 }
 
 func NewHTTPServer(
 	config Config,
 	log *logger.Logger,
 
-	middleware ...httpmiddleware.Middleware,
+	middleware ...middleware.Middleware,
 ) *HTTPServer {
 	return &HTTPServer{
 		mux:        http.NewServeMux(),
@@ -45,7 +45,7 @@ func (s *HTTPServer) RegisterApiRouters(routers ...*APIVersionRouter) {
 }
 
 func (s *HTTPServer) Run(ctx context.Context) error {
-	mux := httpmiddleware.ChainMiddleWare(s.mux, s.middleware...)
+	mux := middleware.ChainMiddleWare(s.mux, s.middleware...)
 
 	server := http.Server{
 		Addr:    s.config.Addr,
