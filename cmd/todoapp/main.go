@@ -8,7 +8,7 @@ import (
 	"syscall"
 
 	"github.com/elmir-52/golang-todoapp/internal/core/logger"
-	pgpool "github.com/elmir-52/golang-todoapp/internal/core/repository/postgres/pool"
+	pool "github.com/elmir-52/golang-todoapp/internal/core/repository/postgres/pool/pgx"
 	"github.com/elmir-52/golang-todoapp/internal/core/transport/http/middleware"
 	httpserver "github.com/elmir-52/golang-todoapp/internal/core/transport/http/server"
 	usersrepo "github.com/elmir-52/golang-todoapp/internal/features/users/repository/postgres"
@@ -33,7 +33,7 @@ func main() {
 	defer log.Close()
 
 	log.Debug("initialization postgres connection pool")
-	pool, err := pgpool.NewConnectionPool(ctx, pgpool.NewConfigMust())
+	pool, err := pool.NewPool(ctx, pool.NewConfigMust())
 	if err != nil {
 		log.Fatal("failed to init postgres connection pool", zap.Error(err))
 	}
@@ -50,12 +50,20 @@ func main() {
 		log,
 		middleware.RequestID(),
 		middleware.Looger(log),
-		middleware.Panic(),
 		middleware.Trace(),
+		middleware.Panic(),
 	)
 
 	apiVersionRouter := httpserver.NewApiVersionRouter(httpserver.ApiVersion1)
 	apiVersionRouter.RegisterRoutes(usersHTTPHandler.Routes()...)
+
+	/*
+		Example of usage Middleware on Router
+
+		apiVersionRouterV2 := httpserver.NewApiVersionRouter(httpserver.ApiVersion2, middleware.Dummy("hello v2"))
+		apiVersionRouterV2.RegisterRoutes(usersHTTPHandler.Routes()...)
+	*/
+
 	httpServer.RegisterApiRouters(apiVersionRouter)
 
 	if err := httpServer.Run(ctx); err != nil {

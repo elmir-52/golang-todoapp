@@ -1,13 +1,13 @@
 package users
 
-import postgrespool "github.com/elmir-52/golang-todoapp/internal/core/repository/postgres/pool"
+import pgpool "github.com/elmir-52/golang-todoapp/internal/core/repository/postgres/pool"
 
 type UsersRepository struct {
-	pool postgrespool.Pool
+	pool pgpool.Pool
 }
 
 func NewUsersRepository(
-	pool postgrespool.Pool,
+	pool pgpool.Pool,
 ) *UsersRepository {
 	return &UsersRepository{
 		pool: pool,

@@ -1,21 +1,18 @@
 package server
 
-import "net/http"
+import (
+	"net/http"
+
+	"github.com/elmir-52/golang-todoapp/internal/core/transport/http/middleware"
+)
 
 type Route struct {
-	Method  string
-	Path    string
-	Handler http.HandlerFunc
+	Method     string
+	Path       string
+	Handler    http.HandlerFunc
+	Middleware []middleware.Middleware
 }
 
-func NewRoute(
-	method string,
-	path string,
-	handler http.HandlerFunc,
-) Route {
-	return Route{
-		Method:  method,
-		Path:    path,
-		Handler: handler,
-	}
+func (r *Route) UseMiddleware() http.Handler {
+	return middleware.ChainMiddleWare(r.Handler, r.Middleware...)
 }

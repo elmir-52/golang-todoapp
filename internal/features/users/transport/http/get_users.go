@@ -33,12 +33,17 @@ func (h *UsersHTTPHandler) GetUsers(w http.ResponseWriter, r *http.Request) {
 }
 
 func getLimitOffset(r *http.Request) (*int, *int, error) {
-	limit, err := request.GetIntQuery(r, "limit")
+	const (
+		limitKey  = "limit"
+		offsetKey = "offset"
+	)
+
+	limit, err := request.GetIntQuery(r, limitKey)
 	if err != nil {
 		return nil, nil, fmt.Errorf("get limit query param: %w", err)
 	}
 
-	offset, err := request.GetIntQuery(r, "offset")
+	offset, err := request.GetIntQuery(r, offsetKey)
 	if err != nil {
 		return nil, nil, fmt.Errorf("get offset query param: %w", err)
 	}

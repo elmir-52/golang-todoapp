@@ -39,7 +39,7 @@ func (s *HTTPServer) RegisterApiRouters(routers ...*APIVersionRouter) {
 
 		s.mux.Handle(
 			prefix+"/",
-			http.StripPrefix(prefix, router),
+			http.StripPrefix(prefix, router.UseMiddleware()),
 		)
 	}
 }

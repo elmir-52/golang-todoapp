@@ -1,7 +1,6 @@
 package middleware
 
 import (
-	"context"
 	"net/http"
 	"time"
 
@@ -41,8 +40,32 @@ func Looger(log *logger.Logger) Middleware {
 				zap.String("url", r.URL.String()),
 			)
 
-			ctx := context.WithValue(r.Context(), logger.LoggerKey{}, l)
+			ctx := logger.ToContext(r.Context(), l)
 			next.ServeHTTP(w, r.WithContext(ctx))
+		})
+	}
+}
+
+func Trace() Middleware {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			log := logger.FromContext(r.Context())
+			before := time.Now()
+			rw := httpresponse.NewResponseWriter(w)
+
+			log.Debug(
+				">>> incoming HTTP request",
+				zap.String("http_method", r.Method),
+				zap.Time("time", before.UTC()),
+			)
+
+			next.ServeHTTP(rw, r)
+
+			log.Debug(
+				"<<< done HTTP request",
+				zap.Duration("latency", time.Since(before)),
+				zap.Int("status_code", rw.GetStatusCode()),
+			)
 		})
 	}
 }
@@ -63,30 +86,6 @@ func Panic() Middleware {
 			}()
 
 			next.ServeHTTP(w, r)
-		})
-	}
-}
-
-func Trace() Middleware {
-	return func(next http.Handler) http.Handler {
-		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			log := logger.FromContext(r.Context())
-			before := time.Now()
-			rw := httpresponse.NewResponseWriter(w)
-
-			log.Debug(
-				"incoming HTTP request",
-				zap.String("http_method", r.Method),
-				zap.Time("time", before.UTC()),
-			)
-
-			next.ServeHTTP(rw, r)
-
-			log.Debug(
-				"done HTTP request",
-				zap.Duration("latency", time.Since(before)),
-				zap.Int("status_code", rw.GetStatusCodeOrPanic()),
-			)
 		})
 	}
 }

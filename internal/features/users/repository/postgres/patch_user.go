@@ -7,7 +7,7 @@ import (
 
 	"github.com/elmir-52/golang-todoapp/internal/core/domain"
 	coreerrors "github.com/elmir-52/golang-todoapp/internal/core/errors"
-	"github.com/jackc/pgx/v5"
+	pgpool "github.com/elmir-52/golang-todoapp/internal/core/repository/postgres/pool"
 )
 
 func (r *UsersRepository) PatchUser(
@@ -38,7 +38,7 @@ func (r *UsersRepository) PatchUser(
 		&userModel.PhoneNumber,
 	)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(err, pgpool.ErrNoRows) {
 			return domain.User{}, fmt.Errorf(
 				"user with id=%d concurrently accessed: %w",
 				id,

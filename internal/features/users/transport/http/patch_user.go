@@ -24,15 +24,15 @@ func (r *PatchUserRequest) Validate() error {
 			return fmt.Errorf("FullName can't be patched to NULL")
 		}
 
-		fullNameLength := len([]rune(*r.FullName.Value))
-		if fullNameLength < 3 || fullNameLength > 100 {
+		fullNameLen := len([]rune(*r.FullName.Value))
+		if fullNameLen < 3 || fullNameLen > 100 {
 			return fmt.Errorf("FullName length must be between 3 and 100")
 		}
 	}
 
 	if r.PhoneNumber.Set && r.PhoneNumber.Value != nil {
-		phoneNumberLength := len([]rune(*r.PhoneNumber.Value))
-		if phoneNumberLength < 10 || phoneNumberLength > 15 {
+		phoneNumberLen := len([]rune(*r.PhoneNumber.Value))
+		if phoneNumberLen < 10 || phoneNumberLen > 15 {
 			return fmt.Errorf("PhoneNumber length must be between 10 and 15")
 		}
 
@@ -76,8 +76,8 @@ func (h *UsersHTTPHandler) PatchUser(w http.ResponseWriter, r *http.Request) {
 }
 
 func userPatchFromRequest(request PatchUserRequest) domain.UserPatch {
-	return domain.UserPatch{
-		FullName:    request.FullName.ToDomain(),
-		PhoneNumber: request.PhoneNumber.ToDomain(),
-	}
+	return domain.NewUserPatch(
+		request.FullName.ToDomain(),
+		request.PhoneNumber.ToDomain(),
+	)
 }

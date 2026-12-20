@@ -19,10 +19,10 @@ func userDTOFromDomain(user domain.User) UserDTOResponse {
 }
 
 func usersDTOFromDomains(userDomains []domain.User) []UserDTOResponse {
-	usersDTO := make([]UserDTOResponse, 0, len(userDomains))
+	usersDTO := make([]UserDTOResponse, len(userDomains))
 
-	for _, userDomain := range userDomains {
-		usersDTO = append(usersDTO, userDTOFromDomain(userDomain))
+	for i, userDomain := range userDomains {
+		usersDTO[i] = userDTOFromDomain(userDomain)
 	}
 
 	return usersDTO

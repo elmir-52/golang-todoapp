@@ -9,20 +9,20 @@ type UserModel struct {
 	PhoneNumber *string
 }
 
-func userDomainFromModel(model UserModel) domain.User {
+func userDomainFromModel(userModel UserModel) domain.User {
 	return domain.NewUser(
-		model.ID,
-		model.Version,
-		model.FullName,
-		model.PhoneNumber,
+		userModel.ID,
+		userModel.Version,
+		userModel.FullName,
+		userModel.PhoneNumber,
 	)
 }
 
 func userDomainsFromModels(userModels []UserModel) []domain.User {
-	usersDomains := make([]domain.User, 0, len(userModels))
+	usersDomains := make([]domain.User, len(userModels))
 
-	for _, userModel := range userModels {
-		usersDomains = append(usersDomains, userDomainFromModel(userModel))
+	for i, userModel := range userModels {
+		usersDomains[i] = userDomainFromModel(userModel)
 	}
 
 	return usersDomains
