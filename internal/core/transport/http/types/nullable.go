@@ -6,11 +6,11 @@ import (
 	"github.com/elmir-52/golang-todoapp/internal/core/domain"
 )
 
-type Nulable[T any] struct {
+type Nullable[T any] struct {
 	domain.Nullable[T]
 }
 
-func (n *Nulable[T]) UnmarshalJSON(b []byte) error {
+func (n *Nullable[T]) UnmarshalJSON(b []byte) error {
 	n.Set = true
 
 	if string(b) == "null" {
@@ -27,7 +27,7 @@ func (n *Nulable[T]) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-func (n *Nulable[T]) ToDomain() domain.Nullable[T] {
+func (n *Nullable[T]) ToDomain() domain.Nullable[T] {
 	return domain.Nullable[T]{
 		Set:   n.Set,
 		Value: n.Value,

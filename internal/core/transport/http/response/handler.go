@@ -79,8 +79,6 @@ func (h *HTTPResponseHandler) errorResponse(
 	err error,
 	msg string,
 ) {
-	h.w.WriteHeader(statusCode)
-
 	response := map[string]any{
 		"error":   err.Error(),
 		"message": msg,

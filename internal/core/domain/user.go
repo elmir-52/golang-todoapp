@@ -7,6 +7,10 @@ import (
 	coreerrors "github.com/elmir-52/golang-todoapp/internal/core/errors"
 )
 
+var (
+	RegexpPhoneNumber = regexp.MustCompile(`^\+[0-9]+$`)
+)
+
 type User struct {
 	ID          int
 	Version     int
@@ -18,13 +22,13 @@ func NewUser(
 	id int,
 	version int,
 	fullName string,
-	phonenUmber *string,
+	phoneNumber *string,
 ) User {
 	return User{
 		ID:          id,
 		Version:     version,
 		FullName:    fullName,
-		PhoneNumber: phonenUmber,
+		PhoneNumber: phoneNumber,
 	}
 }
 
@@ -33,7 +37,7 @@ func NewUserUninitialized(
 	phonenUmber *string,
 ) User {
 	return NewUser(
-		UninitializedVersion,
+		UninitializedID,
 		UninitializedVersion,
 		fullName,
 		phonenUmber,
@@ -60,8 +64,7 @@ func (u User) Validate() error {
 			)
 		}
 
-		re := regexp.MustCompile(`^\+[0-9]+$`)
-		if !re.MatchString(*u.PhoneNumber) {
+		if !RegexpPhoneNumber.MatchString(*u.PhoneNumber) {
 			return fmt.Errorf(
 				"invalid PhoneNumber format: %w",
 				coreerrors.ErrInvalidArgument,

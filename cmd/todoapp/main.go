@@ -49,7 +49,7 @@ func main() {
 		httpserver.NewConfigMust(),
 		log,
 		middleware.RequestID(),
-		middleware.Looger(log),
+		middleware.Logger(log),
 		middleware.Trace(),
 		middleware.Panic(),
 	)

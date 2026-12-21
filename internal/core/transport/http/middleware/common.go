@@ -30,7 +30,7 @@ func RequestID() Middleware {
 	}
 }
 
-func Looger(log *logger.Logger) Middleware {
+func Logger(log *logger.Logger) Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			requestID := r.Header.Get(requestIDHeader)

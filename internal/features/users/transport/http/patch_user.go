@@ -3,10 +3,8 @@ package users
 import (
 	"fmt"
 	"net/http"
-	"regexp"
 
 	"github.com/elmir-52/golang-todoapp/internal/core/domain"
-	coreerrors "github.com/elmir-52/golang-todoapp/internal/core/errors"
 	"github.com/elmir-52/golang-todoapp/internal/core/logger"
 	"github.com/elmir-52/golang-todoapp/internal/core/transport/http/request"
 	"github.com/elmir-52/golang-todoapp/internal/core/transport/http/response"
@@ -14,8 +12,8 @@ import (
 )
 
 type PatchUserRequest struct {
-	FullName    httptypes.Nulable[string] `json:"fullName"`
-	PhoneNumber httptypes.Nulable[string] `json:"phoneNumber"`
+	FullName    httptypes.Nullable[string] `json:"fullName"`
+	PhoneNumber httptypes.Nullable[string] `json:"phoneNumber"`
 }
 
 func (r *PatchUserRequest) Validate() error {
@@ -36,9 +34,8 @@ func (r *PatchUserRequest) Validate() error {
 			return fmt.Errorf("PhoneNumber length must be between 10 and 15")
 		}
 
-		re := regexp.MustCompile(`^\+[0-9]+$`)
-		if !re.MatchString(*r.PhoneNumber.Value) {
-			return fmt.Errorf("PhoneNumber invalid format: %w", coreerrors.ErrInvalidArgument)
+		if !domain.RegexpPhoneNumber.MatchString(*r.PhoneNumber.Value) {
+			return fmt.Errorf("PhoneNumber invalid format")
 		}
 	}
 
