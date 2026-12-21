@@ -42,7 +42,7 @@ func (r *UsersRepository) PatchUser(
 			return domain.User{}, fmt.Errorf(
 				"user with id=%d concurrently accessed: %w",
 				id,
-				coreerrors.ErrNotFound,
+				coreerrors.ErrConflict,
 			)
 		}
 
