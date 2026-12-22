@@ -1,0 +1,80 @@
+package users
+
+import (
+	"fmt"
+	"net/http"
+
+	"github.com/elmir-52/golang-todoapp/internal/core/domain"
+	"github.com/elmir-52/golang-todoapp/internal/core/logger"
+	"github.com/elmir-52/golang-todoapp/internal/core/transport/http/request"
+	"github.com/elmir-52/golang-todoapp/internal/core/transport/http/response"
+	httptypes "github.com/elmir-52/golang-todoapp/internal/core/transport/http/types"
+)
+
+type PatchUserRequest struct {
+	FullName    httptypes.Nullable[string] `json:"fullName"`
+	PhoneNumber httptypes.Nullable[string] `json:"phoneNumber"`
+}
+
+func (r *PatchUserRequest) Validate() error {
+	if r.FullName.Set {
+		if r.FullName.Value == nil {
+			return fmt.Errorf("FullName can't be patched to NULL")
+		}
+
+		fullNameLen := len([]rune(*r.FullName.Value))
+		if fullNameLen < 3 || fullNameLen > 100 {
+			return fmt.Errorf("FullName length must be between 3 and 100")
+		}
+	}
+
+	if r.PhoneNumber.Set && r.PhoneNumber.Value != nil {
+		phoneNumberLen := len([]rune(*r.PhoneNumber.Value))
+		if phoneNumberLen < 10 || phoneNumberLen > 15 {
+			return fmt.Errorf("PhoneNumber length must be between 10 and 15")
+		}
+
+		if !domain.RegexpPhoneNumber.MatchString(*r.PhoneNumber.Value) {
+			return fmt.Errorf("PhoneNumber invalid format")
+		}
+	}
+
+	return nil
+}
+
+type PatchUserResponse UserDTOResponse
+
+func (h *UsersHTTPHandler) PatchUser(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	log := logger.FromContext(ctx)
+	responseHandler := response.NewHTTPResponseHandler(w, log)
+
+	userID, err := request.GetIntPathValue(r, "id")
+	if err != nil {
+		responseHandler.ErrorResponse(err, "failed to get 'id' path value")
+		return
+	}
+
+	var userRequest PatchUserRequest
+	if err := request.DecodeAndValidateRequest(r, &userRequest); err != nil {
+		responseHandler.ErrorResponse(err, "failed to decode and validate HTTP request")
+		return
+	}
+
+	userPatch := userPatchFromRequest(userRequest)
+	userDoamin, err := h.usersService.PatchUser(ctx, userID, userPatch)
+	if err != nil {
+		responseHandler.ErrorResponse(err, "failed to patch user")
+		return
+	}
+
+	userResponse := PatchUserResponse(userDTOFromDomain(userDoamin))
+	responseHandler.JSONResponse(http.StatusOK, userResponse)
+}
+
+func userPatchFromRequest(request PatchUserRequest) domain.UserPatch {
+	return domain.NewUserPatch(
+		request.FullName.ToDomain(),
+		request.PhoneNumber.ToDomain(),
+	)
+}
