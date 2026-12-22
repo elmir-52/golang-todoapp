@@ -40,7 +40,7 @@ type TasksRepository interface {
 	) (domain.Task, error)
 }
 
-func NewTasksSevice(tasksRepository TasksRepository) *TasksService {
+func NewTasksService(tasksRepository TasksRepository) *TasksService {
 	return &TasksService{
 		tasksRepository: tasksRepository,
 	}

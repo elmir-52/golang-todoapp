@@ -56,7 +56,7 @@ func main() {
 
 	log.Debug("initialization feature", zap.String("feature", "tasks"))
 	tasksRepository := tasksrepo.NewTasksRepository(pool)
-	tasksService := taskssvc.NewTasksSevice(tasksRepository)
+	tasksService := taskssvc.NewTasksService(tasksRepository)
 	tasksHTTPHandler := taskshttp.NewTasksHTTPHandler(tasksService)
 
 	log.Debug("initialization HTTP server")

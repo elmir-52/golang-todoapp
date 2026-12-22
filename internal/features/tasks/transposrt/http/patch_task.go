@@ -31,7 +31,7 @@ func (r *PathTaskRequest) Validate() error {
 	}
 
 	if r.Description.Set && r.Description.Value != nil {
-		descriptionLen := len([]rune(*r.Title.Value))
+		descriptionLen := len([]rune(*r.Description.Value))
 		if descriptionLen < 1 || descriptionLen > 1000 {
 			return fmt.Errorf("Description length must be between 1 and 1000")
 		}

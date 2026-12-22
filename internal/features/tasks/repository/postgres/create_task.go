@@ -10,7 +10,7 @@ import (
 	pgpool "github.com/elmir-52/golang-todoapp/internal/core/repository/postgres/pool"
 )
 
-func (r *TasksReository) CreateTask(
+func (r *TasksRepository) CreateTask(
 	ctx context.Context,
 	task domain.Task,
 ) (domain.Task, error) {

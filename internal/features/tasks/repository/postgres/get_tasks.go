@@ -7,7 +7,7 @@ import (
 	"github.com/elmir-52/golang-todoapp/internal/core/domain"
 )
 
-func (r *TasksReository) GetTasks(
+func (r *TasksRepository) GetTasks(
 	ctx context.Context,
 	userID *int,
 	limit *int,

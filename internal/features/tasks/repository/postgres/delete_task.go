@@ -7,7 +7,7 @@ import (
 	coreerrors "github.com/elmir-52/golang-todoapp/internal/core/errors"
 )
 
-func (r *TasksReository) DeleteTask(
+func (r *TasksRepository) DeleteTask(
 	ctx context.Context,
 	id int,
 ) error {

@@ -10,7 +10,7 @@ import (
 	pgpool "github.com/elmir-52/golang-todoapp/internal/core/repository/postgres/pool"
 )
 
-func (r *TasksReository) PatchTask(
+func (r *TasksRepository) PatchTask(
 	ctx context.Context,
 	id int,
 	task domain.Task,
@@ -28,7 +28,7 @@ func (r *TasksReository) PatchTask(
 			version = version + 1
 
 		WHERE id = $5 AND version = $6
-		
+
 		RETURNING
 			id,
 			version,
