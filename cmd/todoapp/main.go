@@ -8,6 +8,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/elmir-52/golang-todoapp/internal/core/config"
 	"github.com/elmir-52/golang-todoapp/internal/core/logger"
 	pool "github.com/elmir-52/golang-todoapp/internal/core/repository/postgres/pool/pgx"
 	"github.com/elmir-52/golang-todoapp/internal/core/transport/http/middleware"
@@ -21,12 +22,9 @@ import (
 	"go.uber.org/zap"
 )
 
-var (
-	timeZone = time.UTC
-)
-
 func main() {
-	time.Local = timeZone
+	cfg := config.NewConfigMust()
+	time.Local = cfg.TimeZone
 
 	ctx, cancel := signal.NotifyContext(
 		context.Background(),
@@ -49,7 +47,7 @@ func main() {
 	}
 	defer pool.Close()
 
-	log.Debug("application time zone", zap.Any("time_zone", timeZone))
+	log.Debug("application time zone", zap.Any("time_zone", time.Local))
 
 	log.Debug("initialization feature", zap.String("feature", "users"))
 	usersRepository := usersrepo.NewUsersRepository(pool)

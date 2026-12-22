@@ -18,10 +18,6 @@ type pgxRow struct {
 }
 
 func (r pgxRow) Scan(dest ...any) error {
-	const (
-		violatesForeignKeyErrCode = "23503"
-	)
-
 	err := r.Row.Scan(dest...)
 	if err != nil {
 		return mapErrors(err)

@@ -61,9 +61,19 @@ migrate-action:
 		-database postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@todoapp-postgres:5432/${POSTGRES_DB}?sslmode=disable \
 		"$(action)"
 
+.PHONY: logs-cleanup
+logs-cleanup:
+	@read -p "Очитстить все лог файлы? Опасность утери логов. [Y/n]: " ans; \
+	if [ "$$ans" = "Y" ]; then \
+		rm -rf ${PROJECT_ROOT}/out/logs && \
+		echo "Файлы логов очищены"; \
+	else \
+		echo "Очистка логов отменена"; \
+	fi
+
 .PHONY: todoapp-run
 todoapp-run:
-	@export LOGGER_FOLDER=${PROJECT_ROOT}/out/log && \
+	@export LOGGER_FOLDER=${PROJECT_ROOT}/out/logs && \
 	export POSTGRES_HOST=localhost && \
 	go mod tidy && \
 	go run ${PROJECT_ROOT}/cmd/todoapp/main.go
