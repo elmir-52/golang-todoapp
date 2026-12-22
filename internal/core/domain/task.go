@@ -57,7 +57,7 @@ func (t *Task) Validate() error {
 	titleLen := len([]rune(t.Title))
 	if titleLen < 1 || titleLen > 100 {
 		return fmt.Errorf(
-			"Title length must be between 1 and 100: %w",
+			"field Title length must be between 1 and 100: %w",
 			coreerrors.ErrInvalidArgument,
 		)
 	}
@@ -66,7 +66,7 @@ func (t *Task) Validate() error {
 		descriptionLen := len([]rune(*t.Description))
 		if descriptionLen < 1 || descriptionLen > 1000 {
 			return fmt.Errorf(
-				"Description length must be between 1 and 1000: %w",
+				"field Description length must be between 1 and 1000: %w",
 				coreerrors.ErrInvalidArgument,
 			)
 		}
@@ -75,21 +75,21 @@ func (t *Task) Validate() error {
 	if t.Completed {
 		if t.CompletedAt == nil {
 			return fmt.Errorf(
-				"CompletedAt can't be nil if Completed=true: %w",
+				"field CompletedAt can't be nil if Completed=true: %w",
 				coreerrors.ErrInvalidArgument,
 			)
 		}
 
 		if t.CompletedAt.Before(t.CreatedAt) {
 			return fmt.Errorf(
-				"CompletedAt can't be before CreatedAt: %w",
+				"field CompletedAt can't be before CreatedAt: %w",
 				coreerrors.ErrInvalidArgument,
 			)
 		}
 	} else {
 		if t.CompletedAt != nil {
 			return fmt.Errorf(
-				"CompletedAt must be nil if Completed=false: %w",
+				"field CompletedAt must be nil if Completed=false: %w",
 				coreerrors.ErrInvalidArgument,
 			)
 		}
@@ -118,11 +118,14 @@ func NewTaskPatch(
 
 func (p *TaskPatch) Validate() error {
 	if p.Title.Set && p.Title.Value == nil {
-		return fmt.Errorf("Title can't be patched to NULL: %w", coreerrors.ErrInvalidArgument)
+		return fmt.Errorf("field Title can't be patched to NULL: %w", coreerrors.ErrInvalidArgument)
 	}
 
 	if p.Completed.Set && p.Completed.Value == nil {
-		return fmt.Errorf("Completed can't be patched to NULL: %w", coreerrors.ErrInvalidArgument)
+		return fmt.Errorf(
+			"field Completed can't be patched to NULL: %w",
+			coreerrors.ErrInvalidArgument,
+		)
 	}
 
 	return nil

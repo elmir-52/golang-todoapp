@@ -15,7 +15,7 @@ import (
 	httpserver "github.com/elmir-52/golang-todoapp/internal/core/transport/http/server"
 	tasksrepo "github.com/elmir-52/golang-todoapp/internal/features/tasks/repository/postgres"
 	taskssvc "github.com/elmir-52/golang-todoapp/internal/features/tasks/service"
-	taskshttp "github.com/elmir-52/golang-todoapp/internal/features/tasks/transposrt/http"
+	taskshttp "github.com/elmir-52/golang-todoapp/internal/features/tasks/transport/http"
 	usersrepo "github.com/elmir-52/golang-todoapp/internal/features/users/repository/postgres"
 	userssvc "github.com/elmir-52/golang-todoapp/internal/features/users/service"
 	usershttp "github.com/elmir-52/golang-todoapp/internal/features/users/transport/http"
