@@ -23,7 +23,7 @@ func (h *UsersHTTPHandler) GetUser(w http.ResponseWriter, r *http.Request) {
 
 	userDomain, err := h.usersService.GetUser(ctx, userID)
 	if err != nil {
-		responseHandler.ErrorResponse(err, "failed to get user by ID")
+		responseHandler.ErrorResponse(err, "failed to get user")
 		return
 	}
 

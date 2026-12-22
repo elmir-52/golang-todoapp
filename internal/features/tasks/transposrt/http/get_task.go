@@ -23,7 +23,7 @@ func (h *TasksHTTPHandler) GetTask(w http.ResponseWriter, r *http.Request) {
 
 	taskDomain, err := h.tasksService.GetTask(ctx, taskID)
 	if err != nil {
-		responseHandler.ErrorResponse(err, "failed to get task by ID")
+		responseHandler.ErrorResponse(err, "failed to get task")
 		return
 	}
 
