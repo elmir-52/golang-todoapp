@@ -63,7 +63,7 @@ migrate-action:
 
 .PHONY: logs-cleanup
 logs-cleanup:
-	@read -p "Очитстить все лог файлы? Опасность утери логов. [Y/n]: " ans; \
+	@read -p "Очистить все лог файлы? Опасность утери логов. [Y/n]: " ans; \
 	if [ "$$ans" = "Y" ]; then \
 		rm -rf ${PROJECT_ROOT}/out/logs && \
 		echo "Файлы логов очищены"; \

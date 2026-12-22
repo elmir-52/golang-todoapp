@@ -65,7 +65,7 @@ func (r *TasksRepository) PatchTask(
 	if err != nil {
 		if errors.Is(err, pgpool.ErrNoRows) {
 			return domain.Task{}, fmt.Errorf(
-				"task with id=%d concurently accessed: %w",
+				"task with id=%d concurrently accessed: %w",
 				id,
 				coreerrors.ErrConflict,
 			)
