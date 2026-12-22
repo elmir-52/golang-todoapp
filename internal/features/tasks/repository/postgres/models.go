@@ -29,3 +29,13 @@ func taskDomainFromModel(taskModel TaskModel) domain.Task {
 		taskModel.AuthorUserID,
 	)
 }
+
+func taskDomainsFromModels(taskModels []TaskModel) []domain.Task {
+	taskDomains := make([]domain.Task, len(taskModels))
+
+	for i, taskModel := range taskModels {
+		taskDomains[i] = taskDomainFromModel(taskModel)
+	}
+
+	return taskDomains
+}

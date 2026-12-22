@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/elmir-52/golang-todoapp/internal/core/domain"
-	coreerros "github.com/elmir-52/golang-todoapp/internal/core/errors"
+	coreerrors "github.com/elmir-52/golang-todoapp/internal/core/errors"
 )
 
 func (s *UsersService) GetUsers(
@@ -27,18 +27,18 @@ func (s *UsersService) GetUsers(
 
 func validateLimitOffset(limit *int, offset *int) error {
 	if limit != nil && *limit < 0 {
-		return fmt.Errorf("limit must be a positive integer: %w", coreerros.ErrInvalidArgument)
+		return fmt.Errorf("limit must be non-negative: %w", coreerrors.ErrInvalidArgument)
 	}
 
 	if limit != nil && *limit > 100 {
 		return fmt.Errorf(
 			"limit must be less than or equal to 100: %w",
-			coreerros.ErrInvalidArgument,
+			coreerrors.ErrInvalidArgument,
 		)
 	}
 
 	if offset != nil && *offset < 0 {
-		return fmt.Errorf("offset must be a positive integer: %w", coreerros.ErrInvalidArgument)
+		return fmt.Errorf("offset must be non-negative: %w", coreerrors.ErrInvalidArgument)
 	}
 
 	return nil
