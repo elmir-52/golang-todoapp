@@ -77,3 +77,15 @@ todoapp-run:
 	export POSTGRES_HOST=localhost && \
 	go mod tidy && \
 	go run ${PROJECT_ROOT}/cmd/todoapp/main.go
+
+.PHONY: todoapp-deploy
+todoapp-deploy:
+	@docker compose up -d --build todoapp
+
+.PHONY: todoapp-undeploy
+todoapp-undeploy:
+	@docker compose down todoapp
+
+.PHONY: ps
+ps:
+	@docker compose ps
