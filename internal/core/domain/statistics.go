@@ -46,7 +46,7 @@ func CalcStatistics(tasks []Task) Statistics {
 	tasksCompletedRate := float64(tasksCompleted) / float64(tasksCreated) * 100
 
 	var tasksAvgCompletionTime *time.Duration
-	if tasksCompleted > 0 && totalCompletionDuration != 0 {
+	if tasksCompleted > 0 && totalCompletionDuration > 0 {
 		avg := totalCompletionDuration / time.Duration(tasksCompleted)
 		tasksAvgCompletionTime = &avg
 	}
