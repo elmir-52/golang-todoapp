@@ -39,7 +39,7 @@ func GetDateQuery(r *http.Request, key string) (*time.Time, error) {
 	date, err := time.Parse(layout, param)
 	if err != nil {
 		return nil, fmt.Errorf(
-			"param=%s by key=%s not a valid dat: %v: %w",
+			"param=%s by key=%s not a valid date: %v: %w",
 			param,
 			key,
 			err,
