@@ -6,18 +6,26 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
+	"github.com/elmir-52/golang-todoapp/internal/core/config"
 	"github.com/elmir-52/golang-todoapp/internal/core/logger"
 	pool "github.com/elmir-52/golang-todoapp/internal/core/repository/postgres/pool/pgx"
 	"github.com/elmir-52/golang-todoapp/internal/core/transport/http/middleware"
 	httpserver "github.com/elmir-52/golang-todoapp/internal/core/transport/http/server"
+	tasksrepo "github.com/elmir-52/golang-todoapp/internal/features/tasks/repository/postgres"
+	taskssvc "github.com/elmir-52/golang-todoapp/internal/features/tasks/service"
+	taskshttp "github.com/elmir-52/golang-todoapp/internal/features/tasks/transport/http"
 	usersrepo "github.com/elmir-52/golang-todoapp/internal/features/users/repository/postgres"
 	userssvc "github.com/elmir-52/golang-todoapp/internal/features/users/service"
-	httpusers "github.com/elmir-52/golang-todoapp/internal/features/users/transport/http"
+	usershttp "github.com/elmir-52/golang-todoapp/internal/features/users/transport/http"
 	"go.uber.org/zap"
 )
 
 func main() {
+	cfg := config.NewConfigMust()
+	time.Local = cfg.TimeZone
+
 	ctx, cancel := signal.NotifyContext(
 		context.Background(),
 		syscall.SIGINT,
@@ -39,10 +47,17 @@ func main() {
 	}
 	defer pool.Close()
 
+	log.Debug("application time zone", zap.Any("time_zone", time.Local))
+
 	log.Debug("initialization feature", zap.String("feature", "users"))
 	usersRepository := usersrepo.NewUsersRepository(pool)
 	usersService := userssvc.NewUsersService(usersRepository)
-	usersHTTPHandler := httpusers.NewUsersHTTPHandler(usersService)
+	usersHTTPHandler := usershttp.NewUsersHTTPHandler(usersService)
+
+	log.Debug("initialization feature", zap.String("feature", "tasks"))
+	tasksRepository := tasksrepo.NewTasksRepository(pool)
+	tasksService := taskssvc.NewTasksService(tasksRepository)
+	tasksHTTPHandler := taskshttp.NewTasksHTTPHandler(tasksService)
 
 	log.Debug("initialization HTTP server")
 	httpServer := httpserver.NewHTTPServer(
@@ -54,8 +69,9 @@ func main() {
 		middleware.Panic(),
 	)
 
-	apiVersionRouter := httpserver.NewApiVersionRouter(httpserver.ApiVersion1)
-	apiVersionRouter.RegisterRoutes(usersHTTPHandler.Routes()...)
+	apiVersionRouterV1 := httpserver.NewApiVersionRouter(httpserver.ApiVersion1)
+	apiVersionRouterV1.RegisterRoutes(usersHTTPHandler.Routes()...)
+	apiVersionRouterV1.RegisterRoutes(tasksHTTPHandler.Routes()...)
 
 	/*
 		Example of usage Middleware on Router
@@ -64,7 +80,7 @@ func main() {
 		apiVersionRouterV2.RegisterRoutes(usersHTTPHandler.Routes()...)
 	*/
 
-	httpServer.RegisterApiRouters(apiVersionRouter)
+	httpServer.RegisterApiRouters(apiVersionRouterV1)
 
 	if err := httpServer.Run(ctx); err != nil {
 		log.Error("HTTP server run error:", zap.Error(err))

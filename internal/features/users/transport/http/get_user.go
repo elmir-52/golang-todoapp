@@ -17,13 +17,13 @@ func (h *UsersHTTPHandler) GetUser(w http.ResponseWriter, r *http.Request) {
 
 	userID, err := request.GetIntPathValue(r, "id")
 	if err != nil {
-		responseHandler.ErrorResponse(err, "failed to get 'id' path value")
+		responseHandler.ErrorResponse(err, "failed to get user ID path value")
 		return
 	}
 
 	userDomain, err := h.usersService.GetUser(ctx, userID)
 	if err != nil {
-		responseHandler.ErrorResponse(err, "failed to get user by id")
+		responseHandler.ErrorResponse(err, "failed to get user")
 		return
 	}
 
