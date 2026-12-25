@@ -13,6 +13,9 @@ import (
 	pool "github.com/elmir-52/golang-todoapp/internal/core/repository/postgres/pool/pgx"
 	"github.com/elmir-52/golang-todoapp/internal/core/transport/http/middleware"
 	httpserver "github.com/elmir-52/golang-todoapp/internal/core/transport/http/server"
+	statisticsrepo "github.com/elmir-52/golang-todoapp/internal/features/statistics/repository/postgres"
+	statisticssvc "github.com/elmir-52/golang-todoapp/internal/features/statistics/service"
+	statisticshttp "github.com/elmir-52/golang-todoapp/internal/features/statistics/transport/http"
 	tasksrepo "github.com/elmir-52/golang-todoapp/internal/features/tasks/repository/postgres"
 	taskssvc "github.com/elmir-52/golang-todoapp/internal/features/tasks/service"
 	taskshttp "github.com/elmir-52/golang-todoapp/internal/features/tasks/transport/http"
@@ -59,6 +62,11 @@ func main() {
 	tasksService := taskssvc.NewTasksService(tasksRepository)
 	tasksHTTPHandler := taskshttp.NewTasksHTTPHandler(tasksService)
 
+	log.Debug("initialization feature", zap.String("feature", "statistics"))
+	statisticsRepository := statisticsrepo.NewStatisticsRepository(pool)
+	statisticsService := statisticssvc.NewStatisticsService(statisticsRepository)
+	statisticsHTTPHandler := statisticshttp.NewStatisticsHTTPHandler(statisticsService)
+
 	log.Debug("initialization HTTP server")
 	httpServer := httpserver.NewHTTPServer(
 		httpserver.NewConfigMust(),
@@ -72,6 +80,7 @@ func main() {
 	apiVersionRouterV1 := httpserver.NewApiVersionRouter(httpserver.ApiVersion1)
 	apiVersionRouterV1.RegisterRoutes(usersHTTPHandler.Routes()...)
 	apiVersionRouterV1.RegisterRoutes(tasksHTTPHandler.Routes()...)
+	apiVersionRouterV1.RegisterRoutes(statisticsHTTPHandler.Routes()...)
 
 	/*
 		Example of usage Middleware on Router
