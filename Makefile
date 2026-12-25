@@ -82,6 +82,10 @@ todoapp-run:
 todoapp-deploy:
 	@docker compose up -d --build todoapp
 
+.PHONY: todoapp-undeploy
+todoapp-undeploy:
+	@docker compose down todoapp
+
 .PHONY: ps
 ps:
 	@docker compose ps
